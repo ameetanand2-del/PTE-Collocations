@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collocation Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e17;--surface:#1a1828;--cf:#1e1c2e;--cb:#16213e;--a:#e8b86d;--a2:#a78bfa;--a3:#34d399;--t:#f0ece4;--m:#8b85a0;--b:#2e2b45}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+.app{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+header{text-align:center;margin-bottom:36px}
+h1{font-family:"Playfair Display",serif;font-size:clamp(28px,5vw,48px);font-weight:900;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--m);font-size:14px;margin-top:6px}
+.topic-section h2{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--m);margin-bottom:12px}
+.topic-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.tbtn{padding:8px 16px;border-radius:100px;border:1.5px solid var(--b);background:var(--surface);color:var(--t);font-family:"DM Sans",sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
+.tbtn .cnt{background:rgba(0,0,0,.2);border-radius:100px;padding:1px 7px;font-size:10px}
+.arena{display:none;flex-direction:column;align-items:center;gap:20px}
+.arena.on{display:flex}
+.pbar-wrap{width:100%}
+.pbar-info{display:flex;justify-content:space-between;font-size:12px;color:var(--m);margin-bottom:6px}
+.pbar-track{height:4px;background:var(--b);border-radius:99px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:99px;transition:width .4s}
+.stats{display:flex;gap:16px;font-size:12px;color:var(--m)}
+.stat{display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.g{background:var(--a3)}.dot.r{background:#f87171}
+.scene{width:100%;max-width:680px;height:460px;perspective:1200px;cursor:pointer}
+.inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.inner.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;padding:30px;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--b);overflow:hidden}
+.front{background:var(--cf);justify-content:center;align-items:center;text-align:center}
+.back{background:var(--cb);transform:rotateY(180deg);overflow-y:auto;gap:14px}
+.back::-webkit-scrollbar{width:3px}
+.back::-webkit-scrollbar-thumb{background:var(--b);border-radius:99px}
+.tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--a);font-weight:600;margin-bottom:10px}
+.phrase{font-family:"Playfair Display",serif;font-size:clamp(18px,3.5vw,30px);font-weight:700;line-height:1.3}
+.hint{font-size:11px;color:var(--m);margin-top:16px;opacity:.7}
+.cnum{position:absolute;bottom:12px;right:16px;font-size:10px;color:var(--b)}
+.blabel{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.blabel.a{color:var(--a)}.blabel.a2{color:var(--a2)}.blabel.a3{color:var(--a)}
+.btext{font-size:15px;line-height:1.65}
+.bex{padding:12px 14px;background:rgba(167,139,250,.08);border-left:3px solid var(--a2);border-radius:0 10px 10px 0}
+.bex p{font-size:13px;color:#c4b5fd;font-style:italic;line-height:1.6}
+.btip{padding:10px 14px;background:rgba(232,184,109,.07);border-left:3px solid var(--a);border-radius:0 10px 10px 0}
+.btip p{font-size:12px;color:#f4c97a;line-height:1.5}
+.vbtns{display:flex;gap:10px;width:100%;max-width:680px}
+.vbtn{flex:1;padding:12px;border-radius:12px;border:1.5px solid;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
+.vbtn.k{border-color:var(--a3);background:rgba(52,211,153,.08);color:var(--a3)}
+.vbtn.k:hover{background:var(--a3);color:#0f0e17}
+.vbtn.d{border-color:#f87171;background:rgba(248,113,113,.08);color:#f87171}
+.vbtn.d:hover{background:#f87171;color:#0f0e17}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{padding:10px 20px;border-radius:10px;border:1.5px solid var(--b);background:var(--surface);color:var(--t);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.18s}
+.btn:hover{border-color:var(--a);color:var(--a);transform:translateY(-2px)}
+.btn.p{background:var(--a);color:#0f0e17;border-color:var(--a)}
+.btn.p:hover{background:#f4c97a}
+.summary{display:none;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:40px 20px}
+.summary.on{display:flex}
+.summary h2{font-family:"Playfair Display",serif;font-size:32px;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:460px}
+.scard{background:var(--surface);border:1.5px solid var(--b);border-radius:14px;padding:18px 8px}
+.scard .n{font-family:"Playfair Display",serif;font-size:32px;font-weight:700}
+.scard .l{font-size:11px;color:var(--m);margin-top:3px}
+.scard.g .n{color:var(--a3)}.scard.r .n{color:#f87171}.scard.o .n{color:var(--a)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Collocation Flashcards</h1>
+  <p>Tap a card to reveal meaning, example &amp; usage tip</p>
+</header>
+<div class="topic-section">
+  <h2>Choose a Topic</h2>
+  <div class="topic-grid" id="tgrid"></div>
+</div>
+<div class="arena" id="arena">
+  <div class="pbar-wrap">
+    <div class="pbar-info">
+      <span id="ptxt">Card 1 of 20</span>
+      <div class="stats">
+        <span class="stat"><span class="dot g"></span><span id="kc">0</span> Known</span>
+        <span class="stat"><span class="dot r"></span><span id="uc">0</span> Learning</span>
+      </div>
+    </div>
+    <div class="pbar-track"><div class="pbar-fill" id="pfill" style="width:0%"></div></div>
+  </div>
+  <div class="scene" onclick="flipCard()">
+    <div class="inner" id="inner">
+      <div class="face front">
+        <div class="tag" id="ctag">TOPIC</div>
+        <div class="phrase" id="cphrase">-</div>
+        <div class="hint">tap to reveal meaning</div>
+        <div class="cnum" id="cnum">#1</div>
+      </div>
+      <div class="face back" id="cback"></div>
+    </div>
+  </div>
+  <div class="vbtns" id="vbtns" style="display:none">
+    <button class="vbtn d" onclick="verdict(false)">&#x2717; Still Learning</button>
+    <button class="vbtn k" onclick="verdict(true)">&#x2713; Got It!</button>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard()">&larr; Prev</button>
+    <button class="btn p" onclick="nextCard()">Next &rarr;</button>
+    <button class="btn" onclick="goTopics()">&#8861; Topics</button>
+  </div>
+</div>
+<div class="summary" id="summary">
+  <h2>Round Complete! &#127881;</h2>
+  <p style="color:var(--m);font-size:14px">Here&#39;s how you did:</p>
+  <div class="sgrid">
+    <div class="scard o"><div class="n" id="st">0</div><div class="l">Studied</div></div>
+    <div class="scard g"><div class="n" id="sk">0</div><div class="l">Known</div></div>
+    <div class="scard r"><div class="n" id="su">0</div><div class="l">Learning</div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn p" onclick="restartDeck()">&#128260; Retry</button>
+    <button class="btn" onclick="goTopics()">&#8861; New Topic</button>
+  </div>
+</div>
+</div>
+<script>
+const M = {
+"Cast a glow":["To produce or spread a soft, warm light over something.","The candles cast a warm glow over the dinner table, making the evening feel magical.","Use when describing warm light from fire, candles, or sunsets."],
+"Come alive":["To become lively, active, or full of energy.","The market comes alive every Saturday morning with music, food, and laughter.","Use for places or people that suddenly feel full of energy."],
+"Took my breath away":["Something so stunning it leaves you momentarily speechless.","The view from the mountaintop completely took my breath away.","Used for breathtaking scenery, performances, or moments of extreme emotion."],
+"Gentle breeze":["A soft, light wind that is pleasant and not strong.","A gentle breeze rustled the leaves as we sat in the garden.","Common in descriptive writing about nature or peaceful outdoor settings."],
+"Bustling cities":["A place that is busy, full of noise, activity, and many people.","We wandered through the bustling alleys of the old market district.","Describes energetic, crowded urban places."],
+"Stage is set":["Everything is ready and prepared for something important to happen.","With all teams assembled, the stage was set for the competition.","Use before a big event or climax to build anticipation."],
+"Anticipation is palpable":["The excitement before an event is so strong you can almost feel it.","As the final seconds counted down, the anticipation in the stadium was palpable.","Great for sports, performances, or tense situations."],
+"Captivated the audience":["To completely hold someone\'s attention and fascinate them deeply.","The magician captivated the audience with tricks no one could explain.","Use after a performance or speech to show the audience was fully absorbed."],
+"Remarkable performance":["An exceptionally impressive or outstanding display of skill.","The young pianist gave a remarkable performance that earned a standing ovation.","Use when praising work in arts, sports, or professional settings."],
+"Tapestry woven with something":["A rich, complex mixture of different elements forming something beautiful.","The city\'s culture is a tapestry woven with traditions from a hundred countries.","Use when describing something complex, diverse, and richly detailed."],
+"Rain pouring down":["Heavy rain falling very fast and intensely.","We were soaked within minutes as the rain poured down during the parade.","Use for dramatic weather descriptions."],
+"Radiate warmth or positivity":["To naturally give off a feeling of friendliness or good energy.","She walked into every room radiating warmth that immediately put others at ease.","Use to describe a person\'s personality."],
+"Armed with knowledge":["Having something useful — a skill, tool, or knowledge — ready to use.","Armed with months of research, she confidently presented her findings to the board.","Works for both literal tools and knowledge or skills."],
+"Savour the flavour":["To slowly enjoy the taste of food or drink, paying full attention.","Take small bites and savour the flavour of each ingredient in this dish.","Use in food writing or when encouraging someone to slow down and enjoy."],
+"Streets buzzed with excitement":["A place is full of lively energy, excitement, or activity.","The streets buzzed with excitement as fans flooded in for the championship.","Use to describe a vibrant atmosphere in a town, city, or event."],
+"Golden opportunity":["A rare and very valuable chance to do something important.","Studying abroad was a golden opportunity she was not going to pass up.","Use when someone has an exceptional chance that may not come again."],
+"Behind the scenes":["Hidden from public view; work or preparation that happens privately.","The documentary revealed what happens behind the scenes of a major film production.","Use when discussing hidden efforts not visible to an audience."],
+"Work seamlessly":["To function together smoothly without any problems.","The new software works seamlessly with all existing company systems.","Use in professional or technical contexts to show perfect collaboration."],
+"Clear vision in mind":["Having a well-defined idea of what you want to achieve.","She started the company with a clear vision in mind — affordable healthcare for all.","Use to describe focused, purposeful leadership or personal goal-setting."],
+"Embark on a journey":["To begin a new experience, project, or adventure.","At 40, he decided to embark on a journey of self-discovery by travelling alone.","Can be literal or metaphorical."],
+"Leave behind the past":["To stop being defined by past events and move forward.","Moving to a new city helped her leave behind a painful past and start fresh.","Use in inspirational, personal growth, or motivational contexts."],
+"Make steady progress":["To advance gradually and consistently toward a goal.","The construction team is making steady progress toward completion by spring.","Use in reports or motivational contexts."],
+"Calm demeanour":["A relaxed, composed way of behaving, even in difficult situations.","His calm demeanour during the crisis helped prevent the team from panicking.","Use to describe a leader admired for staying cool under pressure."],
+"Exhibit commitment":["To clearly show dedication and loyalty toward something.","The volunteers exhibited commitment towards the cause even without pay.","Use in job descriptions, recommendation letters, or leadership essays."],
+"Extend far beyond":["To go much further than expected limits.","The effects of education extend far beyond the classroom.","Use when arguing something has a greater impact than initially obvious."],
+"Make a difference":["To have a positive impact or bring about meaningful change.","Volunteering just a few hours a week can make a real difference.","Use in motivational or charity contexts."],
+"Evoke a feeling":["To bring out or trigger an emotion in someone.","The old photograph evoked a feeling of nostalgia she hadn\'t expected.","Use in art, music, writing, or sensory descriptions."],
+"Symbol of beauty":["Something that represents beauty in a culture or context.","In many cultures, the lotus flower is a symbol of beauty and purity.","Use in cultural, literary, or descriptive writing."],
+"Striking appearance":["A look or presence that is dramatically impressive and hard to ignore.","With her striking appearance and confident walk, she commanded every room.","Use to describe something visually outstanding."],
+"Close proximity":["Very near in distance or space.","The school\'s close proximity to the park makes it ideal for outdoor activities.","Use in real estate, geography, or academic writing."],
+"Maintain balance":["To keep things in an equal or stable state.","It is important to maintain balance between work and personal health.","Use in health, lifestyle, or business contexts."],
+"Instill fear":["To cause someone to feel fear, often through repeated actions or threats.","The dictator used propaganda to instill fear among the population.","Use in political or psychological contexts."],
+"Fabric of society":["The fundamental structure and relationships that hold a society together.","Trust and cooperation are woven into the very fabric of a functioning society.","Use in sociological or political writing."],
+"Driven by passion":["Motivated or powered by a particular force, goal, or emotion.","His success was driven by a desire to prove everyone who doubted him wrong.","Use to explain what motivates a person or organization."],
+"Pose a threat":["To create a danger or risk to something or someone.","Rising sea levels pose a serious threat to coastal communities worldwide.","Common in news, academic, and policy writing."],
+"Root causes":["The fundamental, underlying reasons why a problem exists.","To solve poverty, we must address its root causes, not just its symptoms.","Use in analysis or argumentation."],
+"Crucial to success":["Extremely important and necessary for something to succeed.","Regular exercise is crucial to maintaining good long-term health.","Stronger than \'important\' — use to emphasize absolute necessity."],
+"At its core":["At the most fundamental or essential level.","At its core, this debate is about fairness and equal opportunity.","Use in analysis or argument to identify the central issue."],
+"Above the law":["Acting as though rules and legal consequences do not apply to you.","No politician should consider themselves above the law.","Use in legal, political, or ethical discussions."],
+"Subjected to hardship":["Forced to experience or endure something, often unpleasant.","Employees should not be subjected to any form of harassment in the workplace.","Use in legal, social, or human rights contexts."],
+"Compromise the quality":["To reduce or damage the standard of something.","Using cheaper ingredients will compromise the quality of the final product.","Use in business or manufacturing contexts."],
+"Cut costs":["To reduce spending and find ways to save money.","The company cut costs by switching to renewable energy sources.","Use in business, economics, or budget discussions."],
+"Expose someone to something":["To cause someone to encounter something — a risk or a new idea.","Travelling abroad exposed her to cultures and perspectives she had never considered.","Can be positive or negative — context determines meaning."],
+"Information is disseminated":["Information is spread or distributed widely to many people.","Health guidelines were disseminated through social media and community centres.","Formal — use in media, education, or public health contexts."],
+"Invention is attributed to":["An invention is credited to a specific person as its creator.","The telephone is widely attributed to Alexander Graham Bell.","Use in history or science writing when crediting an inventor."],
+"Take shape":["To gradually develop and become clear or formed.","After months of planning, our project is finally beginning to take shape.","Use when describing the development of plans or ideas."],
+"Witness the growth":["To see and experience development or expansion happening over time.","We have witnessed remarkable growth in the technology sector over the past decade.","Use in business or historical writing."],
+"Shaping opinion":["Influencing the way people think about a topic.","Social media plays a powerful role in shaping public opinion today.","Use in media studies, politics, or psychology."],
+"Significant advancement":["A major step forward or important improvement in a field.","The development of mRNA vaccines represents a significant advancement in medicine.","Use in science or technology contexts."],
+"Rise of something":["The process of something becoming more prominent or popular over time.","The rise of streaming services has transformed how we consume entertainment.","Use when describing growing trends or changes in society."],
+"Advent of invention":["The arrival or introduction of a new invention that changes things.","The advent of the internet fundamentally changed global communication.","Use in historical or technological writing."],
+"Shape our world":["To have a powerful influence on how the world develops.","The decisions made by today\'s leaders will shape our world for generations.","Use in political, historical, or inspirational contexts."],
+"Acquire the skills":["To learn and gain new abilities through practice or education.","She acquired valuable leadership skills during her years as a team manager.","Use in career, education, or personal development contexts."],
+"Hone the skills":["To practise and sharpen an ability to make it even better.","He spent years honing his skills as a chef before opening his own restaurant.","Use when someone is refining an existing talent."],
+"Array of things":["A wide variety or large collection of different things.","The market offered an impressive array of handmade goods from local artisans.","More formal and vivid than \'many things\'."],
+"Cater to the needs":["To provide what a specific group of people want or require.","The new curriculum caters to the needs of students with different learning styles.","Use in service, education, or business contexts."],
+"Carry implications":["To have consequences or deeper meanings that affect something else.","This policy decision carries serious implications for healthcare funding.","Use in analytical writing."],
+"Holds the promise":["Shows potential to bring something good or successful in the future.","This new technology holds the promise of clean, affordable energy for millions.","Use in optimistic, forward-looking contexts."],
+"Regardless of":["Without being affected by something; no matter what.","All employees are treated equally, regardless of their background or experience.","Use to emphasize that a rule applies universally."],
+"Irrespective of":["Without considering or being affected by; same as \'regardless of\'.","The scholarship is available to all students, irrespective of their financial status.","More formal — common in legal or academic writing."],
+"Propel us forward":["To push or drive progress, moving toward improvement or success.","Innovation and curiosity are what propel humanity forward.","Use in motivational or political writing."],
+"Multitude of benefits":["A very large number of advantages.","Regular physical activity offers a multitude of benefits for both body and mind.","More impactful than \'many benefits\'."],
+"Aesthetic appeal":["The visual attractiveness or beauty of something.","The building was designed with both functionality and aesthetic appeal in mind.","Use in art, architecture, design, or product writing."],
+"Profound impact":["A very deep, powerful, and lasting effect on something.","The teacher\'s words had a profound impact on his decision to pursue medicine.","Use when something changes a person or situation deeply."],
+"Eradicating diseases":["Completely eliminating or destroying a disease so it no longer exists.","The global vaccination effort came close to eradicating polio entirely.","Use in medical or public health writing."],
+"Rigorous research":["Very thorough, careful, and systematic investigation.","The findings are based on rigorous research conducted over five years.","Use in academic or scientific contexts."],
+"Clinical trials":["Controlled scientific tests of medical treatments on human volunteers.","The new drug showed promising results in clinical trials before receiving approval.","Essential phrase for discussing new treatments or medicines."],
+"Undergo testing":["To be subjected to tests and examination to check safety or quality.","All products must undergo rigorous testing before being sold to consumers.","Use in science, manufacturing, or medicine contexts."],
+"Grant approval":["To officially give permission or authorization for something.","The government granted approval for the construction of the new hospital.","Formal — use in legal or regulatory contexts."],
+"Disease outbreak":["A sudden increase in the number of cases of a disease in a specific area.","Health authorities acted quickly to contain the disease outbreak in the region.","Use in public health or news writing."],
+"Groundbreaking work":["Innovative research or effort that is the first of its kind.","Her groundbreaking work in genetics earned her the Nobel Prize.","Use in science, academia, or social change."],
+"There is a catch":["There is a hidden problem or condition that makes something less appealing.","The deal sounds perfect, but there is a catch — you must commit for five years.","Use when warning someone of an unexpected drawback."],
+"Rising to fame":["Gradually becoming well-known and celebrated.","The young musician rose to fame after one of her songs went viral online.","Use in biographies or inspirational writing."],
+"Debate endlessly":["To argue about a topic for a long time without reaching a conclusion.","Philosophers have debated endlessly about the meaning of true happiness.","Use to show a topic is very controversial or unresolved."],
+"Take something into account":["To consider a factor when making a decision or judgment.","When pricing the project, you should take the cost of materials into account.","Formal — use in decision-making or analytical writing."],
+"Contain a cure":["To have the potential to provide a remedy or treatment for a disease.","Researchers believe the plant may contain a cure for certain autoimmune conditions.","Use in medical or scientific writing."],
+"Narrow it down":["To reduce a list of options by eliminating less suitable choices.","We had fifty applicants and needed to narrow it down to five finalists.","Use in selection, research, or problem-solving contexts."],
+"Mark of greatness":["A sign or characteristic that shows a particular quality.","Humility, they say, is the true mark of a great leader.","Use in essays or arguments."],
+"No matter what":["Regardless of any circumstances; in all situations.","I will support you no matter what happens.","Emphatic — use to show unconditional commitment."],
+"As a matter of fact":["Actually; used to introduce a surprising or corrective piece of information.","I know this seems unlikely, but as a matter of fact, he was telling the truth.","Use to correct a misconception or add emphasis."],
+"In the long run":["Over a long period of time; eventually.","Investing in employee training may cost more now but pays off in the long run.","Use when comparing short-term cost with long-term benefit."],
+"Advocate for":["To publicly support or recommend a cause, idea, or person.","She has spent her career advocating for the rights of disabled individuals.","Use in social justice, policy, or professional contexts."],
+"Key components":["The most important or essential parts of something.","Trust and communication are key components of any successful relationship.","Use in analysis, reports, or technical writing."],
+"Crucial role":["An absolutely essential and highly important function or position.","Teachers play a crucial role in shaping the values and futures of young people.","Use to emphasize how important someone\'s contribution is."],
+"Pivotal role":["A central, turning-point role that changes or drives outcomes.","She played a pivotal role in negotiating the peace agreement.","Similar to \'crucial role\' but implies a key turning point."],
+"Incredible speed":["A remarkably fast pace that is hard to believe.","Technology is advancing at incredible speed, changing industries overnight.","Use to describe something happening at a surprisingly fast rate."],
+"Lightning-fast reflexes":["An extremely quick, almost instant physical reaction.","The goalkeeper\'s lightning-fast reflexes saved the team from conceding.","Use in sports, action, or physical skill descriptions."],
+"Hand-eye coordination":["The ability to use your hands in response to what your eyes see.","Good hand-eye coordination is essential for surgeons, athletes, and musicians.","Use in sports, medicine, or skill development contexts."],
+"Break down":["To stop working properly, or to separate into smaller parts.","The car broke down on the highway and they had to wait for assistance.","Very versatile — can mean physical failure or analytical deconstruction."],
+"Cause damage":["To result in harm, injury, or destruction.","Heavy flooding caused significant damage to homes and roads in the region.","Use in disaster, legal, or environmental writing."],
+"Return to normalcy":["To restore the usual conditions after a disruption.","After months of lockdown, the city slowly returned to a state of normalcy.","Use when describing recovery from a crisis."],
+"Face challenges":["To encounter and deal with difficult situations or problems.","Starting a business means being willing to face challenges and learn from them.","Very common — use in almost any context."],
+"Face adversity":["To confront and endure serious hardship or difficulty.","The team showed great character when they had to face adversity in the final rounds.","More formal or emotional than \'face challenges\'."],
+"In the realm of something":["Within the area, domain, or field of a particular topic.","In the realm of artificial intelligence, new breakthroughs happen almost weekly.","Use to frame a discussion within a specific subject area."],
+"Strenuous workout":["A very intense, physically demanding exercise session.","After a strenuous workout, it is vital to give your muscles time to recover.","Use in fitness, health, or sports writing."],
+"Present challenges":["To introduce or bring about new difficulties.","Remote work presents unique challenges for maintaining team culture.","Use in business, education, or social writing."],
+"Seeking help":["Actively trying to get assistance or support.","There is no shame in seeking help when you are overwhelmed.","Use in mental health, social work, or motivational writing."],
+"Individuals battling with":["People struggling to deal with a serious problem or difficulty.","The documentary focuses on individuals battling addiction in rural communities.","Use to describe ongoing, difficult personal struggles."],
+"Break free from stress":["To escape the pressures and demands of a stressful lifestyle.","Many city dwellers dream of breaking free from their stressful lives.","Use in lifestyle, wellness, or travel writing."],
+"Problem solving abilities":["The skills needed to identify, analyse, and find solutions to difficulties.","Employers consistently rank problem-solving abilities as a top desired skill.","Use in career, education, or psychology contexts."],
+"Subject of debate":["This is a topic about which people have disagreeing views.","Whether social media does more harm than good is still a subject of debate.","Use to acknowledge controversy before presenting arguments."],
+"Renowned for":["Widely known and respected for a particular quality or achievement.","Japan is renowned for its exceptional food culture and attention to detail.","Use to introduce a fact about something\'s reputation."],
+"Global significance":["Importance or relevance that extends across the entire world.","Climate change is an issue of global significance requiring international cooperation.","Use in international relations or environmental writing."],
+"Deeply rooted":["Firmly established and difficult to change because it has existed for a long time.","Corruption in the region was deeply rooted and resistant to reform.","Use to describe traditions or problems that are hard to change."],
+"Melting pot":["A place where people of many different cultures and backgrounds mix together.","New York City has long been described as a melting pot of cultures.","Use in cultural or social writing."],
+"Corners of the world":["All parts of the world, even the most remote places.","Volunteers from every corner of the world gathered to help with the relief effort.","Use to emphasize global reach."],
+"Strong bonds":["Deep, powerful connections between people.","Military service often creates strong bonds between soldiers that last a lifetime.","Use in social, family, or team contexts."],
+"Majestic creatures":["Animals or beings that are impressively grand, powerful, or beautiful.","Elephants are majestic creatures that have inspired human cultures for thousands of years.","Use in nature writing."],
+"Maintain the biodiversity":["To protect and preserve the variety of plant and animal species in an ecosystem.","Protecting forests is essential to maintaining the biodiversity of tropical regions.","Use in environmental or conservation writing."],
+"Habitat loss":["The destruction or degradation of the natural environment where animals live.","Habitat loss is one of the leading causes of species extinction worldwide.","Use in conservation or environmental writing."],
+"Capture the hearts of people":["To make people love you deeply and genuinely.","The young singer captured the hearts of millions with her powerful debut album.","Use in entertainment or inspirational writing."],
+"Under threat":["In danger of being harmed, destroyed, or eliminated.","Several indigenous languages are now under threat due to globalization.","Use in conservation, human rights, or social writing."],
+"Adept communicators":["People who are very skilled at expressing themselves and connecting with others.","Successful politicians are often adept communicators who connect with diverse audiences.","Use in leadership or professional development writing."],
+"Giving rise to":["Causing something to emerge or develop.","The rapid growth of the internet gave rise to entirely new industries.","Use in history, science, or analysis to show causation."],
+"Ethereal beauty":["A delicate, otherworldly, almost magical kind of beauty.","The snow-covered landscape had an ethereal beauty that seemed almost unreal.","Use in descriptive, literary, or travel writing."],
+"Lush green landscapes":["Natural environments full of rich, dense, and healthy green vegetation.","Ireland is famous for its lush green landscapes and mild, rainy climate.","Use in travel, nature, or geography writing."],
+"Delicate balance":["A fragile equilibrium that requires careful maintenance.","The delicate balance between economic growth and environmental protection is hard to achieve.","Use in ecology, politics, or life-balance writing."],
+"Rich history":["A long and eventful past full of significant events and developments.","Athens has a rich history that stretches back more than 3,000 years.","Use in tourism, history, or cultural writing."],
+"Rich heritage":["A valuable cultural legacy inherited from ancestors.","The region\'s rich heritage is expressed through its art, music, and architecture.","Use in cultural, travel, or historical writing."],
+"Commitment to":["A strong dedication or loyalty toward something.","The company demonstrated its commitment to sustainability by switching to solar energy.","Use in professional or personal writing to show dedication."],
+"Capture the imagination":["To fascinate and inspire creative thinking in someone.","Space exploration has always captured the imagination of children and adults alike.","Use in education, culture, or marketing writing."],
+"Provide insights into":["To offer useful understanding or information about something.","The survey provides valuable insights into how students prefer to learn.","Use in research, analysis, or reporting writing."],
+"Underlying causes":["The hidden, fundamental reasons behind a problem or situation.","To reduce crime, policymakers must address its underlying causes, such as poverty.","Use in social analysis, health, or political writing."],
+"Effective communication":["The ability to convey information clearly so others understand it correctly.","Effective communication is the foundation of any successful team.","Use in professional, educational, or relationship contexts."],
+"Bridge that connects people":["Something that reduces differences and helps people relate to each other.","Music is often called a universal bridge that connects people across all cultures.","Metaphorical — use in cultural or inspirational writing."],
+"Cement the position":["To firmly secure and establish a position so it cannot be challenged.","The victory cemented her position as the world\'s top-ranked player.","Use in sports, leadership, or career writing."],
+"Succumb to":["To give in to something overpowering, like illness or pressure.","After years of battling the disease, he finally succumbed to it last winter.","Use in health or dramatic contexts."],
+"Monumental achievement":["An exceptional or historically significant accomplishment.","Reaching the summit of Everest remains a monumental achievement.","Use to celebrate impressive success."],
+"Passage of time":["The continuous movement of time forward.","With the passage of time, the pain of the loss slowly became easier to bear.","Use in reflective, literary, or philosophical writing."],
+"Transforming the world":["Changing the world in fundamental, far-reaching ways.","Artificial intelligence has the potential to transform the world in ways we cannot predict.","Use in technology, social, or visionary writing."],
+"Becomes a reality":["Something that was once just an idea or dream actually happens.","What once seemed like science fiction has now become a reality.","Use in technology, personal goals, or historical writing."],
+"Mark the beginning of a new era":["To signify the start of a completely new and different period.","The invention of the internet marked the beginning of a new era in communication.","Use in history, technology, or social change writing."],
+"Humble beginnings":["A start in life or career that was modest, poor, or unremarkable.","Despite his humble beginnings in a small farming village, he became a world leader.","Use in biographies or inspirational writing."],
+"Capable of":["Having the ability or power to do something.","With the right training, anyone is capable of mastering a new language.","Use to express potential or ability."],
+"Hold the power":["To possess authority, control, or influence.","Citizens hold the power to change their government through democratic elections.","Use in political, social, or motivational writing."],
+"Myriad of something":["A countless or extremely large number of varied things.","The festival offered a myriad of activities for visitors of all ages.","Literary — use in descriptive or academic writing."],
+"Evoke a sense of wonder":["To bring about or call up a particular feeling or impression.","The film\'s opening scene evokes a powerful sense of wonder in the audience.","Use in arts, literature, or design criticism."],
+"Go hand in hand":["Two things naturally occur together or are closely connected.","Good nutrition and regular exercise go hand in hand for long-term health.","Use to show two things are inseparable."],
+"Daunting task":["A task that seems very intimidating, difficult, or overwhelming.","Raising a child alone is a daunting task, but millions of single parents do it with love.","Use to acknowledge difficulty before showing it is possible."],
+"Fight against":["To actively oppose or struggle to defeat something harmful.","Communities must unite to fight against the spread of misinformation.","Use in social, health, or political writing."],
+"Paved the way for":["Created the conditions or foundation that made something else possible.","Early civil rights activists paved the way for the legal reforms that followed.","Use in history or biography writing."],
+"Swift action":["Quick, decisive, and immediate action.","The firefighters\' swift action prevented the blaze from spreading to nearby buildings.","Use in emergency, leadership, or crisis writing."],
+"Burgeoning population":["A rapidly growing and expanding population.","Cities are struggling to provide housing for their burgeoning populations.","Use in demographics, urban planning, or social writing."],
+"Gaining popularity":["Becoming more widely liked, known, or used by people.","Plant-based diets have been steadily gaining popularity worldwide.","Use in cultural or social trend writing."],
+"Growing concern":["An increasing level of worry about an issue.","There is growing concern among experts about the effects of screen time on children.","Use in journalism, social, or environmental writing."],
+"Feed on":["To eat a particular food as a regular diet; or to grow stronger from something.","Sharks primarily feed on fish and smaller marine creatures.","Can be literal or metaphorical."],
+"Scientifically speaking":["From a scientific perspective or according to scientific evidence.","Scientifically speaking, there is no evidence that detox diets have any real benefit.","Use to ground a claim in scientific fact."],
+"Oceans absorb the heat":["Seas take in large amounts of the Earth\'s excess warmth.","Oceans absorb the heat from the sun and release it slowly, stabilizing our climate.","Use in environmental science or climate change writing."],
+"Fearsome reputation":["A terrifying or highly intimidating standing or image.","The general\'s fearsome reputation kept enemies from attacking for decades.","Use in historical or military writing."],
+"Descendant of":["A person or thing that comes from an ancestor or earlier form.","She is a descendant of one of the original settlers of the colony.","Use in genealogy, history, or biology writing."],
+"An ambitious project":["A project or person that aims for very high, sometimes difficult goals.","Building the canal was an ambitious project that took decades and thousands of workers.","Use to acknowledge difficulty alongside determination."],
+"Reap the benefit":["To enjoy or gain the advantages of something you have worked for.","Students who put in the effort early will reap the benefits at exam time.","Use in motivational, educational, or investment contexts."],
+"Creep into":["To gradually enter or affect something, often without being noticed.","Complacency had slowly crept into the team and was affecting their performance.","Use when something negative gradually enters a situation."],
+"Clash with":["To come into conflict or disagreement with something or someone.","Her modern approach often clashed with the company\'s traditional values.","Use in social, cultural, or personal conflict writing."],
+"Gain access":["To be able to enter or use something.","Patients can gain access to their medical records through the online portal.","Use in technology, rights, or physical security contexts."],
+"In turn":["As a consequence or result; one after another.","Greater education leads to better employment, which in turn reduces poverty.","Use in cause-and-effect analysis."],
+"Domino effect":["A chain reaction where one event causes a series of similar events.","The bank\'s collapse created a domino effect that destabilized the entire financial sector.","Use in economics, politics, or science to describe chain reactions."],
+"Climate crisis":["The urgent global situation caused by extreme climate change.","World leaders gathered to coordinate a response to the worsening climate crisis.","Use in environmental or advocacy writing."],
+"Erode the faith":["To gradually weaken trust or confidence in something.","Repeated scandals eroded the public\'s faith in the institution.","Use in political, social, or organizational writing."],
+"Crack down":["To take strict, firm action against illegal or unwanted behaviour.","The government cracked down on illegal street vending in the city centre.","Use in news, law, or policy writing."],
+"Accustomed to":["Familiar with or used to something through repeated experience.","After years of living abroad, he became accustomed to a very different pace of life.","Use when describing habits formed through experience."],
+"Colonial legacy":["The lasting effects left behind by colonialism.","Many developing nations still wrestle with the colonial legacy of economic inequality.","Use in postcolonial studies, history, or politics writing."],
+"Earth spins on its axis":["The Earth rotates around its own central line, causing day and night.","As the Earth spins on its axis, different parts of the planet receive sunlight.","Use in science, geography, or astronomy writing."],
+"In response to":["As a reaction to something that happened or was said.","The company issued a statement in response to the allegations.","Formal — use in news, policy, or academic writing."],
+"At risk":["In a state of vulnerability to harm or danger.","Children from low-income households are often at greater risk of nutritional deficiencies.","Use in health, social, or risk assessment writing."],
+"Loyal customer":["A customer who regularly returns and prefers one business over competitors.","Building a base of loyal customers is more sustainable than attracting new ones.","Use in business or marketing writing."],
+"Crossed the line":["To go beyond acceptable boundaries of behaviour.","His jokes crossed the line and several colleagues complained to HR.","Use in social, ethical, or workplace writing."],
+"Hang in the air":["To remain unanswered, unresolved, or lingering in a tense atmosphere.","After the announcement, an awkward silence hung in the air for several seconds.","Use in dramatic or narrative writing."],
+"New norms":["Behaviour or conditions that have become standard after a major change.","Remote working has become the new normal for millions of office workers.","Use in social commentary or culture change discussions."],
+"Strive to leverage technology":["To work hard at making the best use of available technology.","Schools must strive to leverage technology in ways that truly enhance learning.","Use in business, education, or innovation writing."],
+"Exploit vulnerabilities":["To take advantage of weaknesses in a system, person, or structure.","Hackers continuously look for ways to exploit vulnerabilities in outdated software.","Use in cybersecurity or political writing."],
+"Capitalizing on":["Taking advantage of a situation or opportunity to gain benefit.","The brand was capitalizing on the fitness trend by launching a new sportswear line.","Use in business, strategy, or social analysis writing."],
+"Scale your business":["To grow a business in a sustainable way.","The entrepreneur had a great product but struggled to scale her business internationally.","Use in startup, entrepreneurship, or business writing."],
+"Ascend to lofty peaks":["To climb to very high summits, literally or metaphorically.","After years of struggle, he finally ascended to the lofty peaks of his profession.","Can be literal or metaphorical."],
+"Diverse wildlife":["A wide range of different animal species in a particular region.","The Amazon rainforest is home to the most diverse wildlife on the planet.","Use in nature, geography, or conservation writing."],
+"Panoramic vistas":["Wide, sweeping views of a large area, often from a high point.","The mountain lookout offered panoramic vistas of the entire valley below.","Use in travel, geography, or descriptive writing."],
+"Fueled by passion":["Made stronger or more intense by a particular cause or force.","The movement was fueled by decades of anger at systemic injustice.","Use when explaining what drives or intensifies something."],
+"Keen eye":["A sharp, careful ability to notice details others might miss.","Her keen eye for design made her an outstanding art director.","Use in professional or creative writing."],
+"Raise awareness":["To increase people\'s knowledge and understanding of an important issue.","The campaign was designed to raise awareness about ocean plastic pollution.","Note: always \'raise\' awareness — never \'rise\' awareness."],
+"Collaborative efforts":["Actions taken by a group of people working together toward a shared goal.","The successful mission was the result of collaborative efforts across three departments.","Use in professional, scientific, or community writing."],
+"Undergone transformation":["Experienced a significant and complete change.","The neighbourhood has undergone a remarkable transformation in the last decade.","Use in urban, personal, or social writing."],
+"Subject of scrutiny":["Something being carefully and critically examined.","The minister\'s financial decisions became a subject of intense public scrutiny.","Use in political or investigative contexts."],
+"Aftermath of war":["The difficult conditions and consequences that remain after a war ends.","The country struggled to rebuild in the aftermath of decades of civil war.","Use in history, politics, or humanitarian writing."],
+"Lay the foundation":["To create the basis or groundwork upon which something important is built.","Early childhood education lays the foundation for lifelong learning.","Use in education, construction, or strategic planning writing."],
+"Competitive advantage":["A feature or quality that makes one business or person better than competitors.","Investing in staff training gives companies a competitive advantage.","Use in business, strategy, or economics writing."],
+"Financial stability":["A condition where finances are secure and consistent.","She worked hard for years to achieve financial stability for her family.","Use in personal finance, economics, or policy writing."],
+"Grapple with":["To struggle seriously with a difficult problem or question.","Many companies are grappling with how to integrate AI without reducing their workforce.","Use in intellectual, professional, or emotional contexts."],
+"Societal norms":["The unwritten rules and expectations that govern behaviour in a society.","Challenging societal norms is often the first step in cultural progress.","Use in sociology, gender studies, or cultural commentary."],
+"Rise and fall":["The pattern of growing and then declining in power, success, or fortune.","The rise and fall of the Roman Empire is a subject of endless fascination.","Use in history, biography, or cultural writing."],
+"Stem from":["To originate or develop from a source.","Most communication problems stem from a lack of active listening.","Use in analysis, psychology, or social writing."],
+"Decisive action":["Clear, firm, and effective action taken without hesitation.","The prime minister took decisive action by calling an emergency meeting.","Use in leadership, politics, or crisis writing."],
+"Hone your skills":["To practise and refine your abilities until they are sharp and excellent.","Taking evening classes is a great way to hone your skills while working full time.","Use in career, education, or personal growth writing."],
+"Mental resilience":["The psychological strength to endure and recover from hardship.","Elite athletes train not just physically but also develop mental resilience.","Use in sports, psychology, or personal development writing."],
+"Peak performance":["The highest level of ability or output a person or system can achieve.","Athletes use carefully planned recovery routines to maintain peak performance.","Use in sports, business, or human performance writing."],
+"Practice mindfulness":["To consciously focus your awareness on the present moment without judgment.","Many health professionals now recommend practicing mindfulness to reduce anxiety.","Use in mental health, wellness, or personal development writing."],
+"Status quo":["The current or existing state of affairs that is accepted as normal.","The startup\'s entire business model was built to challenge the status quo in banking.","Use in political, business, or social writing."],
+"Think out of the box":["To think creatively and come up with new ideas beyond obvious solutions.","We need employees who can think out of the box to solve problems.","Use in creative, business, or educational writing."],
+"Broaden the horizon":["To expand your knowledge, experience, or perspective beyond your current limits.","Travelling to different countries is one of the best ways to broaden your horizons.","Use in education, travel, or personal development writing."],
+"Carve out a niche":["To create or establish something through effort in a competitive space.","She managed to carve out a unique niche in the overcrowded wellness market.","Use in business, career, or personal achievement writing."],
+"Adhere to rules":["To follow or stick to rules, beliefs, or standards strictly.","All staff members must adhere to the code of professional conduct at all times.","Formal — use in legal, academic, or professional writing."],
+"Achieve mastery":["To reach a very high and complete level of skill in something.","Achieving mastery in any craft requires thousands of hours of deliberate practice.","Use in education, career, or arts writing."],
+"Forge an alliance":["To create and build strong connections or partnerships.","The two nations forged an alliance that has remained strong for over sixty years.","Use in diplomatic, business, or social writing."],
+"Exude confidence":["To naturally project and radiate self-assurance.","The way she walked onto the stage showed she exuded confidence without arrogance.","Use in professional or personal writing."],
+"Cement your reputation":["To firmly and permanently establish your standing in a field.","The award cemented his reputation as one of the finest novelists of his generation.","Use in career, arts, or achievement writing."],
+"Immerse yourself in something":["To become completely absorbed and deeply involved in an activity.","The best way to learn a language is to fully immerse yourself in its culture.","Use in education, personal development, or creative writing."],
+"Rise to the occasion":["To perform better than usual when faced with a challenge.","When the regular goalkeeper was injured, the substitute rose to the occasion brilliantly.","Use in sports, leadership, or motivational writing."],
+"Chase your dreams":["To actively pursue what you deeply hope to achieve in life.","She left her stable job to chase her dream of becoming a professional photographer.","Use in motivational, biographical, or inspirational writing."],
+"Surpass expectations":["To go beyond what was expected.","The product far exceeded customer expectations, resulting in outstanding reviews.","Use in business, academic, or performance writing."],
+"Spirit of humanity":["The shared compassion, kindness, and goodwill that defines humankind.","The global response to the earthquake showed the true spirit of humanity.","Use in humanitarian or inspirational writing."],
+"Seize the moment":["To take full advantage of an opportunity right now, without delay.","He decided to seize the moment and propose at the top of the Eiffel Tower.","Use in motivational, personal, or narrative writing."],
+"Strive for greatness":["To continually push yourself toward the highest possible standard.","Every successful athlete strives for greatness, never settling for good enough.","Use in motivational or biographical writing."],
+"Testament to dedication":["Clear evidence or proof of something\'s quality or truth.","Her success is a testament to years of sacrifice, hard work, and determination.","Use to attribute someone\'s success to a particular virtue."],
+"Turning the tide":["Changing a situation so that things begin to move in a more favourable direction.","The new vaccine turned the tide against the epidemic within months.","Use in medical, military, sports, or social writing."],
+"Make a name":["To become well-known and respected in a particular field.","He made a name for himself in the technology industry through a series of bold innovations.","Use in career, biography, or achievement writing."],
+"Take the bull by the horns":["To confront a difficult situation boldly and directly.","Instead of avoiding the conflict, she decided to take the bull by the horns and call a meeting.","Idiomatic — use in leadership or personal development writing."],
+"Throw in the towel":["To admit defeat and give up on something.","After three failed attempts to secure funding, he nearly threw in the towel.","Idiomatic — use in narrative or motivational writing."],
+"Comeback story":["The narrative of someone who recovered from failure to achieve success again.","After the injury, his return to competition became one of sport\'s greatest comeback stories.","Use in sports, motivational, or biographical writing."],
+"Pushing the envelope":["Going beyond established limits to explore new possibilities.","The designer is known for pushing the envelope with bold materials and unexpected shapes.","Use in innovation, art, or technology writing."],
+"Gateway to opportunity":["Something that leads to or makes possible access to something greater.","Learning English is often considered a gateway to greater professional opportunities.","Use in education, travel, or social writing."],
+"Gained popularity":["Became more widely liked and known over time.","Yoga gained popularity in Western countries during the 1990s.","Use in cultural or social trend writing."],
+"Set the tone":["To establish the mood, attitude, or standard that others will follow.","The CEO\'s speech at the annual meeting set the tone for the year ahead.","Use in leadership, education, or event writing."],
+"Welcome relief":["Something that brings a much-needed improvement to a difficult situation.","The rain that finally came after months of drought was a welcome relief for farmers.","Use in nature, health, or social writing."],
+"Unforeseen obstacles":["Unexpected problems that arise and block progress.","Despite careful planning, the project faced several unforeseen obstacles.","Use in project management, narrative, or planning writing."],
+"Negotiate an agreement":["To discuss and work out a deal or settlement acceptable to all parties.","After months of talks, both sides managed to negotiate a historic trade agreement.","Use in business, legal, or diplomatic writing."],
+"Spark a conversation":["To start a discussion, often on an important or difficult topic.","The documentary sparked a national conversation about mental health and masculinity.","Use in social, educational, or media writing."],
+"Against all odds":["Despite facing very low chances of success or overwhelming obstacles.","Against all odds, the tiny startup became one of the world\'s most valuable companies.","Use in motivational, biographical, or narrative writing."],
+"Unsung hero":["A person who has done great things but has not received the recognition they deserve.","Nurses are often the unsung heroes of the healthcare system.","Use in tribute, biographical, or social commentary writing."],
+"Makes all the difference":["Has a very significant and decisive impact on the outcome.","A simple smile when greeting customers makes all the difference in their experience.","Use in service, personal, or motivational writing."],
+"Flip the script":["To reverse the expected outcome or completely change the narrative.","Rather than defending herself, she flipped the script and turned the accusation into an opportunity.","Use in creative, business, or social commentary writing."],
+"Turn a blind eye":["To deliberately ignore something wrong that you are aware of.","Managers who turn a blind eye to bullying are as responsible as the bully themselves.","Use in ethical, social, or workplace writing."],
+"Mark a historic milestone":["To achieve or experience something that is significant in history.","The signing of the peace treaty marked a historic milestone in the country\'s long struggle.","Use in journalism, history, or political writing."],
+"Keep us hooked":["To make something so engaging that we cannot stop watching, reading, or using it.","Streaming algorithms are designed specifically to keep us hooked for as long as possible.","Use in technology, psychology, or media writing."],
+"Retain information":["To keep knowledge in memory after learning it.","Students retain information better when they review material within 24 hours of learning it.","Use in education, psychology, or learning writing."],
+"Her legacy endures":["The impact and achievements she left behind continue to be felt over time.","Long after her death, her legacy endures in the lives of countless people she inspired.","Use in biographical, tribute, or philosophical writing."],
+"Sleep deprivation":["The condition of not getting enough sleep, causing mental and physical decline.","Sleep deprivation affects concentration, mood, and immune function significantly.","Use in health, psychology, or education writing."],
+"Emotionally drained":["Feeling completely exhausted from emotional effort, stress, or difficult situations.","After months of caring for a sick relative, she felt utterly emotionally drained.","Use in personal, mental health, or social writing."],
+"Issue is rampant":["A problem that is widespread, out of control, and growing rapidly.","Rampant misinformation on social media is a serious threat to public health decisions.","Use in journalism, social, or academic writing."],
+"Leads to burnout":["Causes a state of complete physical and emotional exhaustion.","Working without adequate rest consistently leads to burnout and reduced productivity.","Use in mental health, workplace, or lifestyle writing."],
+"Exert pressure":["To apply force or influence to cause change.","Citizens can exert significant pressure on governments through peaceful protest.","Use in science, politics, or social writing."],
+"Tensions escalate":["Conflicts or disagreements grow more intense and serious.","Tensions escalated rapidly between the two neighbouring countries after the border incident.","Use in political, social, or news writing."],
+"Deeply ingrained":["So deeply established in culture, habit, or thinking that it is very hard to change.","Gender stereotypes are deeply ingrained in many societies from an early age.","Use in social, psychological, or cultural writing."],
+"Holistic development":["Addressing all aspects of a person\'s health and growth.","The school\'s approach focuses on holistic development rather than academic results alone.","Use in education, health, or personal development writing."],
+"Carbon emissions":["Carbon dioxide and other greenhouse gases released into the atmosphere.","The company committed to reducing its carbon emissions to net zero by 2040.","Use in environmental, business, or policy writing."],
+"Delicate symbiosis":["A fragile and mutually beneficial relationship between two different organisms or groups.","The delicate symbiosis between bees and flowers supports the entire agricultural ecosystem.","Use in biology or social metaphor writing."],
+"Epitome of something":["The perfect and most complete example of a quality.","The hotel is considered the epitome of luxury in the entire region.","Use to describe someone or something as the ultimate example."],
+"Find solace in":["To find comfort or peace in something during a difficult time.","During her illness, she found great solace in reading and listening to music.","Use in personal, emotional, or literary writing."],
+"Road less travelled":["A path or choice in life that is unusual and not commonly taken.","She chose the road less travelled by leaving a lucrative career to work in conservation.","Idiomatic — use in inspirational or biographical writing."],
+"Insatiable wanderlust":["An endless, never-satisfied desire to travel and explore new places.","Driven by insatiable wanderlust, he had visited over 90 countries by the age of 35.","Use in travel, lifestyle, or personal writing."],
+"Shrouded in mystery":["Surrounded by so much secrecy that the truth is unclear.","The origin of the ancient monument remains shrouded in mystery even today.","Use in history, mystery, or descriptive writing."],
+"Symbol of eternal love":["Something that represents a love that never ends.","In many cultures, the diamond ring is a symbol of eternal love and commitment.","Use in cultural, romantic, or literary writing."],
+"Mist settling over the river":["A thin layer of fog forming and resting on a river\'s surface.","At dawn, a gentle mist settled over the river, creating an almost mystical scene.","Use in descriptive or nature writing."],
+"Twilight sky":["The sky during the period just after sunset when there is a soft, fading light.","The twilight sky turned shades of pink and purple over the calm ocean.","Use in descriptive or travel writing."],
+"Rustle of leaves":["The soft, whispering sound of leaves moving in the wind.","The only sound in the forest was the gentle rustle of leaves above them.","Use in nature writing to create a peaceful, sensory atmosphere."],
+"Flickering lights":["Lights that turn on and off or shake unsteadily.","The flickering lights in the old corridor gave the building a mysterious atmosphere.","Use in horror, descriptive, or atmospheric writing."],
+"Torrential downpour":["An extremely heavy and intense rainfall.","The outdoor concert was cancelled due to a sudden torrential downpour.","Use in weather writing — stronger than \'heavy rain\'."],
+"Cast a shadow":["To create a darkening effect; or to bring doubt or sadness over something.","The unexpected news cast a shadow over what had been a very positive meeting.","Can be literal or metaphorical."],
+"Long buried secret":["A secret that has been kept hidden for a very long time.","The journalist uncovered a long-buried secret that changed the course of the investigation.","Use in mystery, history, or dramatic writing."],
+"Constructive feedback":["Helpful, specific criticism aimed at improving something.","Constructive feedback, given kindly, is one of the most valuable gifts a mentor can offer.","Use in professional development, education, or management writing."],
+"Set goals":["To decide on specific objectives you want to achieve.","Successful athletes set clear, measurable goals at the beginning of every training season.","Use in motivation, education, or personal development writing."],
+"Embrace change":["To accept and welcome new developments positively.","Companies that embrace change early gain a significant competitive advantage.","Use in business, personal growth, or social writing."],
+"Bridge the gap":["To reduce or close the difference between two things.","Education is the most effective way to bridge the gap between rich and poor.","Use in social, political, or educational writing."],
+"Capitalize on opportunity":["To take full advantage of a situation or opportunity.","The company capitalized on the competitor\'s mistake and gained significant market share.","Use in business, strategy, or competitive writing."],
+"Hinges on":["Depends entirely on a specific factor.","Whether the project succeeds or fails hinges on the quality of the team\'s execution.","Use in analysis or argument."],
+"Untapped potential":["Abilities or resources that exist but have not yet been used.","Many educators believe the current system fails to unlock students\' untapped potential.","Use in education, business, or personal development writing."],
+"Multifaceted issues":["Problems or topics that have many different aspects and dimensions.","Poverty is a multifaceted issue that requires solutions across health, education, and employment.","Use in social, policy, or academic writing."],
+"Paramount for success":["Of the greatest importance or priority.","Clear communication is paramount for any project to succeed.","Formal — use to indicate something is the highest priority."],
+"Unfathomable depths":["Depths so great or complex they cannot be understood or measured.","The ocean\'s unfathomable depths contain species science has yet to discover.","Can be literal or metaphorical."],
+"Gain traction":["To gradually get support, momentum, or success.","The startup began to gain traction after a major investor joined the project.","Use in business, social movement, or technology writing."],
+"Fostering a sense of belonging":["Nurturing and encouraging the growth of an emotion or atmosphere.","The school fosters a sense of belonging among students from all backgrounds.","Use in education, community, or organizational culture writing."],
+"Seek feedback":["To actively ask for and invite evaluations or opinions on your work.","Strong professionals regularly seek feedback to identify areas for improvement.","Use in career, education, or personal growth writing."],
+"Schools of thought":["Different groups of people with distinct, established views on a topic.","There are two main schools of thought on how best to teach children to read.","Use in academic, philosophical, or analytical writing."],
+"Turn heads":["To attract a lot of attention and admiration.","Her debut fashion line turned heads at every major industry event.","Informal — use in fashion, beauty, or social writing."],
+"Chasing adventure":["Actively seeking and pursuing exciting, new experiences.","After retirement, he spent his years chasing adventure across remote parts of the world.","Use in lifestyle, travel, or motivational writing."],
+"Hidden gem":["Something excellent that is not widely known but is highly valuable.","The small restaurant on the corner is a hidden gem that locals love to keep secret.","Use in travel, food, or recommendation writing."],
+"Leadership acumen":["Sharp and effective judgment and decision-making in leading others.","Her leadership acumen was evident from her first week as CEO.","Use in business, biography, or professional writing."],
+"Align with values":["To match or be consistent with a goal, value, or direction.","The new policy must align with the organization\'s core mission and values.","Use in professional, strategic, or academic writing."],
+"Dream come true":["Something wonderful that you have wished for has now actually happened.","Being offered the role in the film was an absolute dream come true for the young actress.","Use in personal, celebratory, or inspirational writing."],
+"Glow with wisdom":["To radiate insight, maturity, and deep knowledge.","After decades of experience, she seemed to glow with wisdom when she spoke.","Use in biographical, tribute, or inspirational writing."],
+"Adds to the magic":["Contributes to the special, wonderful quality of something.","The live music adds to the magic of an already beautiful setting.","Use in event, travel, or lifestyle writing."],
+"Diminishing returns":["A point where adding more effort or resources produces less and less benefit.","After the fifth cup of coffee, most people experience diminishing returns in alertness.","Use in economics, health, or productivity writing."],
+"Icebreaker activity":["Something that helps start conversation and ease social discomfort.","A simple board game can be the perfect icebreaker in unfamiliar social settings.","Use in social, professional development, or education writing."],
+"Primordial fear":["A deep, instinctive fear that is ancient and fundamental to human nature.","The fear of darkness is a primordial fear that has protected humans from predators for millennia.","Use in psychology, philosophy, or literary writing."],
+"Nestled between":["Situated snugly and comfortably between two things.","The charming cafe is nestled between two large bookshops on a quiet cobblestone street.","Use in travel, geography, or descriptive writing."],
+"Brisk walk":["A fast-paced, energetic walk done for exercise or health benefits.","A 30-minute brisk walk every day can significantly reduce the risk of heart disease.","Use in health or lifestyle writing."],
+"Make time for":["To deliberately create space in your schedule for something important.","No matter how busy she is, she always makes time for her family every evening.","Use in personal development or time management writing."],
+"Compelling evidence":["Very convincing and persuasive proof that is hard to argue against.","The prosecution presented compelling evidence that placed the suspect at the scene.","Use in legal, academic, or journalistic writing."],
+"Survival rates":["The percentage of individuals who remain alive after a particular period or treatment.","New surgical techniques have significantly improved survival rates for certain cancers.","Use in medical or public health writing."],
+"Cornerstone of something":["The most essential or fundamental part on which everything else is built.","Trust is the cornerstone of any successful long-term business relationship.","Use to highlight what is most fundamental about something."],
+"Gravitate towards":["To be naturally drawn to something or someone.","As a child, she always gravitated towards science experiments and creative puzzles.","Use in psychology, personal development, or biography writing."],
+"Hereditary diseases":["Illnesses that are passed from parents to children through genes.","Genetic counselling helps families understand the risks of hereditary diseases.","Use in medical, genetics, or public health writing."],
+"Soak in the moment":["To fully enjoy and absorb a special experience while it is happening.","She paused at the summit just to soak in the moment before beginning the descent.","Use in travel, personal, or narrative writing."],
+"Earthquake struck":["An earthquake occurs and causes damage to an area.","A powerful earthquake struck the coastline, causing widespread destruction.","Use in news, geography, or disaster reporting."],
+"Home to":["A place where a particular group of people or species lives.","The Amazon Basin is home to over ten percent of all species on Earth.","Use in geography, nature, or tourism writing."],
+"Genetically modified":["Changed at the DNA level through scientific techniques.","Genetically modified crops are designed to resist disease and produce higher yields.","Use in biology, food science, or ethics writing."],
+"Indulge in":["To allow yourself to enjoy something pleasurable.","Once a month, she allowed herself to indulge in a rich, decadent dessert.","Use in lifestyle, food, or personal writing."],
+"Take pride in":["To feel satisfied and dignified about something you have done.","She takes genuine pride in crafting every detail of her handmade furniture.","Use in professional, craft, or personal writing."],
+"Ward off the evil eye":["To protect against harmful intentions or bad luck through cultural or spiritual means.","In many Mediterranean cultures, the blue eye symbol is worn to ward off the evil eye.","Use in cultural, anthropology, or travel writing."],
+"Rudimentary tools":["Very basic, simple instruments or methods.","Early humans created art using only rudimentary tools like sharpened stones.","Use in history, archaeology, or technology writing."],
+"Associated with":["Connected to or linked with something in people\'s minds or in reality.","Lavender is a scent widely associated with calmness and relaxation.","Use in cultural, scientific, or marketing writing."],
+"Addicted to":["Physically or psychologically dependent on something and unable to stop.","Many young people are becoming addicted to their smartphones in alarming ways.","Use in health, social, or psychology writing."],
+"Severe ecological cost":["A very high price paid in terms of environmental harm.","The mining operation produced significant profits, but at a severe ecological cost.","Use in environmental or economic writing."],
+"Fall victim to":["To be harmed or hurt by something.","Small businesses often fall victim to predatory lending practices.","Use in social, legal, or personal writing."],
+"Decode a language":["To interpret and understand the meaning of a language or code.","Children decode language naturally when immersed in a rich language environment.","Use in linguistics, education, or technology writing."],
+"Turning point":["A moment when things change significantly, often for better or worse.","The election result was a turning point that shifted the entire direction of the country.","Use in history, biography, or narrative writing."],
+"Make room for":["To create space for something new — physically or metaphorically.","To embrace new habits, you must make room for them by letting go of old ones.","Use in lifestyle or personal development writing."],
+"Infiltrating every aspect":["Spreading into and affecting all parts of something.","Technology is now infiltrating every aspect of daily life, from work to health.","Use in technology, social, or cultural commentary."],
+"Continues to pose":["Keeps on creating a danger, risk, or challenge.","Antibiotic resistance continues to pose a serious threat to global public health.","Use in health, environmental, or security writing."],
+"Stripped of rights":["To have something valuable or important taken away.","He was stripped of his title after the investigation found evidence of cheating.","Use in sports, legal, or social writing."],
+"People feel valued and heard":["People feel respected, appreciated, and that their opinions matter.","A good leader creates an environment where people feel valued and genuinely heard.","Use in leadership, management, or social writing."],
+"Bacterial proliferation":["The rapid and extensive growth and multiplication of bacteria.","Storing food at the wrong temperature accelerates bacterial proliferation and causes illness.","Use in biology, food safety, or public health writing."],
+"Prolonged exposure":["Being in contact with something for a long or extended period.","Prolonged exposure to UV radiation significantly increases the risk of skin cancer.","Use in health, environment, or safety writing."],
+"Breathe steadily":["To inhale and exhale in a calm, regular, and controlled way.","In moments of panic, the most important thing is to breathe steadily and focus.","Use in health, wellness, or survival writing."],
+"Awe-inspiring sight":["A view or spectacle so magnificent it fills you with wonder and admiration.","The northern lights are truly an awe-inspiring sight that stays with you forever.","Use in travel, nature, or descriptive writing."],
+"Becomes a staple":["Becomes a regular and essential part of everyday life.","Smartphones have become a staple of modern life across all age groups.","Use in cultural, technology, or social writing."],
+"Natural response":["A reaction that happens automatically and instinctively.","Flinching at a sudden loud sound is a natural response to perceived danger.","Use in psychology, biology, or social writing."],
+"Mutually exclusive":["Two options that cannot both be true or exist at the same time.","Being ambitious and being kind are not mutually exclusive qualities.","Formal — use in logic, academic, or analytical writing."],
+"Paradigm shift":["A fundamental change in the underlying assumptions or framework of a field.","Einstein\'s theory of relativity represented a paradigm shift in physics.","Use in science, social, or academic writing."],
+"Edge of extinction":["At serious risk of disappearing entirely from the world.","Without immediate intervention, the northern white rhino stands on the edge of extinction.","Use in conservation, ecology, or environmental writing."],
+"Become a trend":["To develop into a widespread and popular practice or style.","Minimalist living has become a global trend, especially among younger generations.","Use in social, cultural, or lifestyle writing."],
+"At your fingertips":["Easily and immediately available when you need it.","With a smartphone, you have the world\'s information at your fingertips at all times.","Use in technology, education, or lifestyle writing."],
+"Staple food":["A food that forms the main and most essential part of a diet.","Rice is the staple food of billions of people across Asia.","Use in food, culture, or geography writing."],
+"Depicted as":["Shown or represented as a particular type of person or thing.","Women in early advertising were often depicted as domestic caretakers.","Use in media analysis, history, or cultural commentary writing."],
+"Stringent protocols":["Very strict and precise rules or procedures.","Laboratories must follow stringent protocols to ensure the accuracy of their results.","Use in science, law, or health writing."],
+"Resource depletion":["The using up of natural or limited resources faster than they can be replaced.","Rapid industrialization has contributed to severe resource depletion in many regions.","Use in environmental, economics, or sustainability writing."],
+"Strike a balance":["To find a fair middle point between two opposing needs or forces.","Parents must strike a balance between protecting their children and allowing independence.","Use in personal, social, or policy writing."],
+"Collective effort":["A combined, organized action by a group working together.","Tackling climate change requires a collective effort from governments, businesses, and individuals.","Use in advocacy, policy, or community writing."],
+"Stir a debate":["To start or intensify a discussion or argument about an issue.","The new education policy sparked a fierce debate among teachers and parents.","Use in news, academic, or social commentary writing."],
+"Serene atmosphere":["A calm, peaceful, and undisturbed environment.","The spa\'s serene atmosphere made it the perfect place to relax and recharge.","Use in travel, wellness, or descriptive writing."],
+"Intricate details":["Very small, complex, and carefully crafted features.","The craftsman spent weeks perfecting the intricate details of the wooden carving.","Use in art, craft, or descriptive writing."],
+"Deep reverence":["A profound sense of honour and admiration for something.","The community holds a deep reverence for the river, which has sustained them for generations.","Use in cultural, religious, or nature writing."],
+"Iron out differences":["To resolve disagreements and smooth over problems in a relationship or plan.","The two negotiating teams spent days ironing out their differences before signing the deal.","Use in business, diplomacy, or relationship writing."],
+"Heated discussion":["An intense, passionate, and sometimes angry argument or debate.","The meeting turned into a heated discussion when the new budget proposals were revealed.","Use in professional or political writing."],
+"Turn of events":["An unexpected change or development in a situation.","In a surprising turn of events, the frontrunner withdrew from the race on election day.","Use in narrative, news, or dramatic writing."],
+"Shoulder the responsibility":["To accept and carry the burden of a duty.","As the eldest sibling, she felt she had to shoulder the responsibility of caring for her parents.","Use in personal, leadership, or social writing."],
+"Weather the storm":["To survive a difficult period without being destroyed.","The company managed to weather the storm of the financial crisis and emerged stronger.","Idiomatic — use when describing perseverance through hardship."],
+"Voice the concern":["To publicly express worry about an issue.","Several scientists voiced concerns about the safety of the new product at the conference.","Use in professional or public discourse writing."],
+"Stand the test of time":["To remain relevant, valuable, or strong over a long period.","Great literature stands the test of time because it speaks to universal human experiences.","Use when arguing something has permanent value."],
+"Seal the deal":["To finalize and confirm an agreement.","The handshake sealed the deal, and both companies moved forward with the merger.","Use in business or negotiation writing."],
+"Reach a consensus":["To arrive at a general agreement that everyone can accept.","After hours of debate, the committee finally reached a consensus on the new guidelines.","Use in politics, business, or academic group writing."],
+"Bite the bullet":["To endure a painful or difficult situation with courage.","There was no easy way around it, so she bit the bullet and had the difficult conversation.","Idiomatic — use in advice or narrative writing."],
+"Spell disaster":["To be likely to cause a very bad outcome.","A failure to communicate the changes clearly could spell disaster for the entire project.","Use in warnings, analysis, or planning writing."],
+"Take its toll":["To cause harm or damage gradually over time.","Years of overworking took their toll on his health and personal relationships.","Use in health, social, or personal writing."],
+"Gain a competitive edge":["To develop an advantage over rivals in a market or field.","Investing in employee training helps companies gain a competitive edge.","Use in business, sports, or career writing."],
+"Stay ahead":["To remain in a more advanced position than competitors.","Businesses must innovate constantly to stay ahead of the rapidly changing market.","Use in technology, business, or competitive writing."],
+"Break a record":["To achieve something that exceeds any previously known result.","The athlete broke the world record by more than two seconds.","Use in sports, science, or achievement writing."],
+"Laser-sharp focus":["Extreme, precise concentration on a single goal or task.","Her laser-sharp focus during training sessions set her apart from other athletes.","Use in professional, sports, or productivity writing."],
+"Harness the potential":["To take control of and make full use of an ability or resource.","Education systems must find ways to harness the potential of every child.","Use in motivational, policy, or technology writing."],
+"Allocate resources":["To distribute available resources in a planned, specific way.","Governments must carefully allocate resources to ensure the most vulnerable are supported.","Formal — use in economics, management, or policy writing."],
+"Withstand extreme conditions":["To survive or remain functional despite very harsh circumstances.","The equipment was built to withstand extreme conditions including Arctic temperatures.","Use in science, engineering, or exploration writing."],
+"Seize the opportunity":["To take advantage of a chance before it disappears.","When the position opened up, she seized the opportunity and applied immediately.","Use in motivational, career, or business writing."],
+"Bolster confidence":["To strengthen and support someone\'s self-belief.","Public speaking classes are an excellent way to bolster confidence.","Use in education, psychology, or personal development writing."],
+"Under scrutiny":["Being carefully and critically examined.","The CEO\'s business decisions came under public scrutiny after the report was published.","Use in journalism, politics, or accountability writing."],
+"Uphold the standards":["To maintain and defend an established level of quality or principles.","All practitioners must uphold the ethical standards of their profession.","Use in professional, legal, or academic writing."],
+"Lasting impact":["An effect that continues to be felt over a long period of time.","A great teacher leaves a lasting impact on every student they teach.","Use in biography, social, or motivational writing."],
+"Harsh reality":["The difficult, unpleasant truth about a situation.","Many graduates face the harsh reality that their first job may not be in their chosen field.","Use in motivational or social writing."],
+"Work tirelessly":["To work with great effort and without stopping, despite fatigue.","Volunteers worked tirelessly to provide food and shelter to displaced families.","Use in biographies, social commentary, or tribute writing."],
+"Break the cycle of poverty":["To escape or stop the pattern of poverty that passes from generation to generation.","Access to quality education is one of the most powerful ways to break the cycle of poverty.","Use in social justice, policy, or development writing."],
+"Garner support":["To gather and build up backing or approval from others.","The campaign managed to garner widespread support from across the political spectrum.","Use in political, social, or business writing."],
+"Revolutionary breakthrough":["An extremely significant discovery or innovation that completely changes a field.","The discovery of penicillin was a revolutionary breakthrough that saved millions of lives.","Use in science, history, or achievement writing."],
+"Carry the weight":["To bear the burden of a responsibility, problem, or emotion.","As the eldest child, he often felt he had to carry the weight of the family\'s expectations.","Use in emotional, social, or biographical writing."],
+"Leave behind a legacy":["To leave a lasting mark or contribution that continues after you are gone.","Great teachers leave behind a legacy that lives on in the students they have inspired.","Use in biography, tribute, or motivational writing."],
+"Fade into oblivion":["To become completely forgotten and disappear from memory.","Without regular updates, even successful brands can fade into oblivion.","Use in cultural, business, or philosophical writing."],
+"Truth be told":["To be honest, even if the truth is uncomfortable.","Truth be told, the first draft of the novel was not very good.","Use in confessional, honest, or reflective writing."],
+"Easier said than done":["Something sounds simple in theory but is actually much harder in practice.","\'Just stay positive.\' That\'s easier said than done when you\'re going through a crisis.","Idiomatic — use in realistic or advice writing."],
+"Profound implications":["Very significant and far-reaching consequences for the future.","The experiment\'s findings carry profound implications for climate policy.","Use in academic, policy, or analytical writing."],
+"Urban planning":["The process of designing and organizing cities and communities.","Effective urban planning balances economic growth with environmental protection.","Use in architecture, geography, or policy writing."],
+"Protected areas":["Regions designated by law to protect natural environments and wildlife.","Only 15% of the world\'s land surface is classified as protected areas.","Use in conservation, environmental, or policy writing."],
+"Persistent efforts":["Continuous, determined actions that do not give up despite difficulties.","Through persistent efforts over many years, the activist finally saw change happen.","Use in motivational, historical, or social change writing."],
+"Enforcement measures":["Actions taken to ensure that rules or laws are obeyed.","Stronger enforcement measures are needed to prevent illegal dumping of waste.","Use in policy, law, or environmental writing."],
+"Minimize injury risks":["To reduce the likelihood of physical harm as much as possible.","Proper warm-up routines help to minimize injury risks in athletes.","Use in sports, health, or safety writing."],
+"Entrepreneurial spirit":["A mindset of innovation, initiative, and willingness to take risks in business.","Her entrepreneurial spirit led her to launch three successful businesses before the age of 30.","Use in business, biography, or personal development writing."],
+"Bold strategy":["An ambitious and daring plan that takes significant risks.","The startup\'s bold strategy of entering three markets simultaneously paid off.","Use in business, politics, or leadership writing."],
+"Elevating the experience":["Improving and enhancing something to make it feel more special.","Small personal touches go a long way in elevating the customer experience.","Use in hospitality, design, or marketing writing."],
+"Raise eyebrows":["To cause surprise, suspicion, or disapproval.","The CEO\'s unusually large bonus raised eyebrows among shareholders and analysts.","Idiomatic — use in informal news or social commentary writing."],
+"Intersection of fields":["The point where two or more areas, ideas, or groups meet and overlap.","Her research sits at the intersection of neuroscience and artificial intelligence.","Use in academic or interdisciplinary writing."],
+"Psychological distress":["Significant mental or emotional pain and suffering.","Prolonged workplace bullying can cause lasting psychological distress.","Use in mental health, social, or academic writing."],
+"Takes visitors on a journey":["Provides an immersive, progressive experience for people visiting.","The museum\'s layout takes visitors on a journey through 10,000 years of history.","Use in tourism, culture, or event writing."],
+"Contain the emotion":["To hold back or control strong feelings.","He struggled to contain his emotion as he accepted the lifetime achievement award.","Use in personal, biographical, or narrative writing."],
+"Spoiled for choice":["Having so many good options that it is hard to choose.","With more than 50 dishes on the menu, we were truly spoiled for choice.","Use in lifestyle, restaurant, or consumer review writing."],
+"Huge demand":["A very large or growing need or desire for a product or service.","There is rising demand for qualified data scientists across all industries.","Use in business, economics, or social writing."],
+"Caffeine dependency":["A reliance on caffeine to function normally.","Caffeine dependency is common among office workers who drink multiple coffees daily.","Use in health, psychology, or lifestyle writing."],
+"Abstaining from food":["Choosing to not eat, often for spiritual, health, or protest reasons.","During Ramadan, Muslims observe a daily period of abstaining from food and drink.","Use in religious, health, or cultural writing."],
+"Purify the body and mind":["To cleanse yourself physically and mentally.","Many spiritual practices aim to purify both the body and mind through fasting and meditation.","Use in spiritual, wellness, or cultural writing."],
+"Combating global warming":["Taking action against the increase in global temperatures.","Planting one trillion trees could help combat global warming significantly.","Use in environmental policy or activism writing."],
+"Severely impacted":["Very strongly and negatively affected.","The tourism industry was severely impacted by the pandemic lockdowns.","Use in reports, news, or analysis writing."],
+"Restore a natural habitat":["To bring a damaged environment back to its original, healthy condition.","The conservation project aims to restore the natural habitat of the red squirrel.","Use in ecology, environmental science, or conservation writing."],
+"Streamline a process":["To make a process simpler, faster, and more efficient.","The company streamlined its hiring process by introducing an AI screening tool.","Use in business, technology, or management writing."],
+"Emergence of technology":["The appearance and development of a new technological innovation.","The emergence of artificial intelligence has disrupted almost every industry.","Use in technology, history, or social writing."],
+"Bolster economic growth":["To strengthen and support the expansion of an economy.","Investment in infrastructure is one of the most effective ways to bolster economic growth.","Use in economics, policy, or government writing."],
+"Public outcry":["Strong, widespread anger or objection from the general public.","The decision sparked a public outcry that forced the government to reverse the policy.","Use in journalism, politics, or social writing."],
+"Debilitating effects":["Effects that are so severe they prevent normal functioning.","The debilitating effects of chronic pain affect millions of people worldwide.","Use in medical, psychological, or social writing."],
+"Irreversible damage":["Harm that is permanent and cannot be undone.","Prolonged exposure to loud noise can cause irreversible damage to hearing.","Use in health, environment, or legal writing."],
+"Susceptible to":["Easily affected or harmed by something.","Young children are particularly susceptible to respiratory infections.","Use in health, psychology, or social writing."],
+"Linked to":["Connected to or associated with something else.","Poor diet has been directly linked to an increased risk of type 2 diabetes.","Use in research, health, or analysis writing."],
+"Fleeting moments":["Lasting only a very short time; passing quickly.","Happiness, for some, is nothing more than fleeting moments scattered through life.","Use in reflective, philosophical, or literary writing."],
+"Gap continues to expand":["The difference between two things keeps getting larger over time.","Despite government intervention, the gap between the rich and poor continues to expand.","Use in economics, social justice, or education writing."],
+"Cultivate a culture":["To deliberately develop and encourage a particular set of values and behaviours.","Great leaders cultivate a culture of respect, openness, and continuous learning.","Use in management, education, or community writing."],
+"Red herring":["Something that distracts from the real issue or misleads an investigation.","The detective recognized that the suspect\'s alibi was a red herring designed to mislead.","Idiomatic — use in mystery writing, debate, or logical analysis."],
+"Devise a strategy":["To create a detailed plan or approach to achieve something.","The coach devised a strategy specifically designed to neutralize the opposing team\'s strengths.","Use in business, sports, or academic writing."],
+"Market dynamics":["The forces and factors that influence the behaviour and movement of markets.","Understanding market dynamics is essential for any investor or entrepreneur.","Use in economics or business writing."],
+"Tap into new markets":["To begin accessing and profiting from a new customer group or area.","The company is looking to tap into new markets in sub-Saharan Africa.","Use in business strategy or economics writing."],
+"Attention fatigue":["A state of mental exhaustion caused by too many things competing for your focus.","Social media has created widespread attention fatigue as users are bombarded with information.","Use in psychology, digital media, or wellness writing."],
+"Food chain balance":["The stable sequence of organisms in an ecosystem where each feeds on another.","The removal of any species from the food chain can have devastating effects on the ecosystem.","Use in biology, ecology, or environmental writing."],
+"Oral health":["The overall health and cleanliness of your teeth, gums, and mouth.","Good oral health is linked to lower risk of heart disease and diabetes.","Use in health, medical, or lifestyle writing."],
+"Visual appeal":["The quality of looking attractive or aesthetically pleasing.","The product\'s success is partly due to its strong visual appeal and clean packaging design.","Use in design, marketing, or art writing."],
+"Cognitive task":["A mental activity that requires thinking, reasoning, or problem-solving.","Reading is a complex cognitive task that engages multiple areas of the brain simultaneously.","Use in psychology, neuroscience, or education writing."],
+"Culturally rooted":["Deeply connected to and shaped by the traditions and values of a culture.","Many of Japan\'s business practices are culturally rooted in respect, hierarchy, and harmony.","Use in cross-cultural, anthropology, or business writing."],
+"Combine functionality with fashion":["To make something both practically useful and visually attractive.","Modern smartwatches combine functionality with fashion, appealing to both tech users and style-conscious consumers.","Use in product design or marketing writing."],
+"Holistic view":["An approach that considers all parts of something as a whole rather than in isolation.","Doctors are increasingly taking a more holistic view of patient health, including mental wellbeing.","Use in health, education, or management writing."],
+"Advantages overshadow the concerns":["The positive aspects are so large that they reduce the impact of the negatives.","In the case of vaccines, the advantages clearly overshadow any potential concerns.","Use in argument, debate, or analytical writing."],
+"Neurological dysfunction":["A disruption or impairment in how the brain and nervous system function.","The condition causes neurological dysfunction that affects memory and motor skills.","Use in medical, biology, or health writing."],
+"Carry the weight of expectations":["To bear the burden of high hopes that others have placed on you.","As the eldest child, he often felt he had to carry the weight of the family\'s expectations.","Use in emotional, social, or biographical writing."],
+"Piloting the flight":["To control and navigate an aircraft.","She became the first woman to pilot a commercial flight across the Atlantic.","Use literally in aviation or metaphorically for leading something new."],
+"Shaped by hardship":["A feature or quality was formed or influenced by a particular force or event.","Her resilience was shaped by years of hardship and loss.","Use in biographical, psychological, or analytical writing."],
+"Dream of soaring high":["To aspire to great achievement or ambition.","Every young athlete dreams of soaring high and reaching the top of their sport.","Use in motivational, biographical, or inspirational writing."],
+"Etched in history":["To leave a permanent and memorable mark on historical record.","Their sacrifice etched their names in the history books forever.","Use in biography, tribute, or historical writing."],
+"Form an opinion":["To develop a view or judgment on a topic after consideration.","Reading widely helps students form well-rounded opinions on complex issues.","Use in education or media literacy writing."],
+"Opinion is divided":["People hold strongly opposing views on a topic.","Expert opinion is divided on whether the new treatment is ready for widespread use.","Use in news, debate, or social commentary writing."],
+"Compelling argument":["A convincing case that is difficult to argue against.","She made a compelling argument for extending the deadline given the circumstances.","Use in academic, legal, or persuasive writing."],
+"Foster creativity":["To encourage and develop creative thinking and expression.","A classroom that fosters creativity produces more confident and capable learners.","Use in education, arts, or organizational culture writing."],
+"Cross-cultural exchange":["The sharing of ideas, practices, and values between different cultures.","International exchange programs facilitate cross-cultural understanding and friendship.","Use in education, diplomacy, or social writing."],
+"At the forefront":["In the leading position of a movement, field, or development.","The university has been at the forefront of cancer research for three decades.","Use in science, business, or social change writing."],
+"Accelerated the process":["Made a process happen faster than it normally would.","The pandemic accelerated the process of digitization by about a decade.","Use in technology, social, or business writing."],
+"Spark innovation":["To trigger or inspire new creative thinking or technological development.","Collaboration between different disciplines often sparks the most exciting innovations.","Use in business, education, or social change writing."],
+"On the brink of":["Very close to something, often a disaster or major change.","The species is on the brink of extinction unless immediate action is taken.","Use in environment, news, or dramatic writing."],
+"Stands the test":["To remain relevant, valuable, or strong over a long period.","Great literature stands the test of time because it speaks to universal human experiences.","Use when arguing something has permanent value."],
+"Tenacious spirit":["A determined, persistent attitude that refuses to give up.","It was her tenacious spirit that carried her through years of rejection.","Use in biography, sport, or inspirational writing."],
+"Shed light on":["To help explain or make something clearer.","New evidence shed light on what actually happened the night of the incident.","Use in analysis, investigation, or academic writing."],
+"Voice an opinion":["To express your view publicly and clearly.","It is important that citizens feel able to voice their opinions without fear.","Use in democratic, social, or professional writing."],
+"Engage with the community":["To interact with and participate in community activities meaningfully.","The charity engages closely with the communities it serves to understand their real needs.","Use in social, corporate, or educational writing."],
+};
+
+const TOPICS = {
+"Nature & Environment":["nature","weather","climate","environment","ocean","forest","river","tree","wind","rain","sun","earth","wildlife","habitat","ecosystem","biodiversity","pollution","carbon","glacier","flood","storm","species","animal","air","soil","mountain","sky","cloud","ice","heat","ecology","ecological","biome","extinction","conservation","drought","landscape","wilderness","deforest","logging","pollen","fauna","flora"],
+"Business & Economy":["business","market","economy","financial","trade","cost","revenue","growth","invest","brand","strategy","resource","demand","sale","profit","network","client","portfolio","competitive","bolster","stabilize","streamline","scale","enterprise","startup","budget","supply","customer","productivity","company","industry","venture","expand","shareholder","stakeholder","fiscal","monetary","commercial","entrepreneur"],
+"Health & Medicine":["disease","health","virus","treatment","clinical","medical","pathogen","vaccine","mental","therapy","surgery","organism","oral","dental","tooth","caffeine","sleep","fatigue","stress","exercise","gym","heal","cure","hospital","patient","bacteria","infection","nutrition","diet","wellbeing","chronic","symptom","immune","medication","fitness","recovery","disorder","burnout","dysfunction","neurological","deprivation"],
+"Learning & Thinking":["think","learn","understand","analyse","evaluate","assess","conclude","debate","consider","insight","knowledge","idea","concept","skill","education","master","study","read","research","reason","reflect","contemplate","mindset","wisdom","cognitive","school","teach","inform","discern","grasp","intellectual","theory","hypothesis","argument","logic","critical","analytical","problem solving","creativity"],
+"Society & Culture":["society","cultural","community","tradition","heritage","norm","social","people","public","human","fabric","citizen","local","indigenous","bond","family","unity","cohesion","collective","language","religion","identity","custom","tribe","demographic","diversity","inclusion","equality","justice","rights","ceremony","ritual","festival","stereotype","colonial","cross-cultural"],
+"Action & Progress":["accelerate","advance","drive","develop","transform","innovate","revolutionize","achieve","accomplish","progress","build","establish","propel","launch","embark","execute","implement","deliver","foster","pioneer","shape","forge","streamline","revamp","bolster","cultivate","solidify","emerge","breakthrough","spark","ignite"],
+"Challenges & Problems":["challenge","problem","threat","risk","obstacle","setback","crisis","conflict","damage","harm","danger","issue","burden","struggle","difficulty","barrier","hinder","stumble","complication","pitfall","adversity","disaster","tension","vulnerability","susceptible","rampant","burnout","deteriorate","setback","adversity","brink","depleti"],
+"Communication":["communicate","advocate","voice","debate","discuss","express","convey","inform","disseminate","broadcast","speak","announce","message","report","publish","media","platform","narrative","campaign","assert","claim","dialogue","articulate","present","describe","persuade","rhetoric","conversation","opinion"],
+"Success & Achievement":["success","achieve","excel","master","accomplish","triumph","win","peak","renowned","fame","celebrated","award","record","milestone","elite","champion","conquer","surpass","exceed","breakthrough","legacy","recognition","strive","attain","flourish","thrive","greatest","forefront"],
+"Idioms & Phrases":["towel","bullet","weather the storm","tide","brakes","herring","carpet","plug","stand the test","consensus","no walk","easier said","against all odds","domino","flip the script","take the bull","road less","hidden gem","spilled","once in a blue","takes its toll","seal the deal","bite","raise eyebrows","boiling point"],
+"Descriptive & Literary":["beauty","glow","scent","aroma","breeze","silence","shadow","whisper","twilight","shimmer","tranquil","serene","ethereal","mysterious","vivid","rustle","murmur","haze","mist","glide","dusk","dawn","radiate","lush","vibrant","flicker","pulse","brooding","cascade","enchant","evoke","poetic","imagery","dreamy","mystical","hue","palette","atmospheric","solace","wanderlust"]
+};
+
+const TOPIC_ICONS = {
+"Nature & Environment":"🌿",
+"Business & Economy":"💼",
+"Health & Medicine":"⚕️",
+"Learning & Thinking":"🧠",
+"Society & Culture":"🌍",
+"Action & Progress":"⚡",
+"Challenges & Problems":"😤",
+"Communication":"🗣️",
+"Success & Achievement":"🏆",
+"Idioms & Phrases":"💡",
+"Descriptive & Literary":"🎨"
+};
+
+const ALL = Object.keys(M);
+let deck=[], idx=0, known=new Set(), unknown=new Set(), topic="", flipped=false;
+
+function getCards(t){
+  if(t==="Random Mix") return [...ALL].sort(()=>Math.random()-.5).slice(0,40);
+  const kws=TOPICS[t];
+  const results = ALL.filter(p=>kws.some(k=>p.toLowerCase().includes(k.toLowerCase())));
+  return results.length > 0 ? results : ALL.sort(()=>Math.random()-.5).slice(0,20);
+}
+
+function renderTopics(){
+  const g=document.getElementById('tgrid');
+  g.innerHTML='';
+  const topicBtn = (name, cnt, icon) => {
+    const b=document.createElement('button');
+    b.className='tbtn';
+    b.innerHTML=`${icon} ${name}<span class="cnt">${cnt}</span>`;
+    b.onclick=()=>startDeck(name);
+    g.appendChild(b);
+  };
+  topicBtn("Random Mix", 40, "🎲");
+  for(const[name] of Object.entries(TOPICS)){
+    const cnt=getCards(name).length;
+    topicBtn(name, cnt, TOPIC_ICONS[name]||"📚");
+  }
+}
+
+function startDeck(t){
+  topic=t;
+  deck=getCards(t).sort(()=>Math.random()-.5);
+  idx=0;known.clear();unknown.clear();flipped=false;
+  document.querySelector('.topic-section').style.display='none';
+  document.getElementById('summary').classList.remove('on');
+  document.getElementById('arena').classList.add('on');
+  showCard();
+}
+
+function showCard(){
+  if(idx>=deck.length){showSummary();return;}
+  const p=deck[idx];
+  flipped=false;
+  document.getElementById('inner').classList.remove('flip');
+  document.getElementById('cphrase').textContent=p;
+  const icon = TOPIC_ICONS[topic]||"📚";
+  document.getElementById('ctag').textContent=(topic==="Random Mix"?"🎲 Random Mix":icon+" "+topic);
+  document.getElementById('cnum').textContent="#"+(idx+1);
+  document.getElementById('vbtns').style.display='none';
+  buildBack(p);
+  updatePbar();
+}
+
+function buildBack(p){
+  const back=document.getElementById('cback');
+  const d=M[p];
+  if(!d){
+    back.innerHTML='<div style="color:var(--m);padding:20px;text-align:center">Meaning coming soon!</div>';
+    return;
+  }
+  back.innerHTML=`
+    <div>
+      <div class="blabel a">&#128214; MEANING</div>
+      <div class="btext">${d[0]}</div>
+    </div>
+    <div class="bex">
+      <div class="blabel a2">&#9998; EXAMPLE</div>
+      <p>${d[1]}</p>
+    </div>
+    <div class="btip">
+      <div class="blabel a3">&#128161; WHEN TO USE</div>
+      <p>${d[2]}</p>
+    </div>
+    <div class="cnum">#${idx+1}</div>`;
+}
+
+function flipCard(){
+  flipped=!flipped;
+  document.getElementById('inner').classList.toggle('flip',flipped);
+  document.getElementById('vbtns').style.display=flipped?'flex':'none';
+}
+
+function nextCard(){idx++;showCard();}
+function prevCard(){if(idx>0){idx--;showCard();}}
+
+function verdict(k){
+  const p=deck[idx];
+  if(k){known.add(p);unknown.delete(p);}
+  else{unknown.add(p);known.delete(p);}
+  document.getElementById('kc').textContent=known.size;
+  document.getElementById('uc').textContent=unknown.size;
+  idx++;showCard();
+}
+
+function updatePbar(){
+  const pct=deck.length?(idx/deck.length*100):0;
+  document.getElementById('ptxt').textContent="Card "+(Math.min(idx+1,deck.length))+" of "+deck.length;
+  document.getElementById('pfill').style.width=pct+"%";
+}
+
+function goTopics(){
+  document.getElementById('arena').classList.remove('on');
+  document.getElementById('summary').classList.remove('on');
+  document.querySelector('.topic-section').style.display='';
+}
+
+function showSummary(){
+  document.getElementById('arena').classList.remove('on');
+  document.getElementById('summary').classList.add('on');
+  document.getElementById('st').textContent=deck.length;
+  document.getElementById('sk').textContent=known.size;
+  document.getElementById('su').textContent=unknown.size;
+}
+
+function restartDeck(){startDeck(topic);}
+
+renderTopics();
+
+</script>
+</body>
+</html>
